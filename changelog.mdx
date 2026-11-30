@@ -5,6 +5,22 @@ description: >-
   taw-fleet and the TAW Companion.
 ---
 
+<Update label="2026-11-30" description="taw/core v1.107.0: re-importing the same images no longer adds copies, a partial import record leaves the rest of a post alone, and forms get per-field wording, autocomplete and a way to load their stylesheet only where they are. taw-theme v1.13.11 and taw-gutenberg v0.3.93." tags={["taw/core", "taw-theme", "taw-gutenberg", "feature", "fix"]}>
+
+## November 2026: re-imported media, partial records, form settings
+
+- **taw/core v1.107.0:**
+  - A fix: running `content:import --staged=<folder>` again with the same files added another copy of every image, because WordPress stores an image under another name once it converts it to AVIF or WebP or scales it. Each file an import brings now records what it was and a hash of its bytes, so [the next import finds it](/content-interchange#what-happens-on-apply). A file whose bytes changed still comes in as a new file. Copies earlier runs added stay in the media library until you delete them.
+  - A fix: a record that carries only some of a post’s values, such as only its fields, blanked the post’s content and excerpt and reset its title, status and order. On an update, a value the record leaves out now stays as it is. Full snapshots import exactly as before.
+  - Forms, all optional (see [Field and form wording](/taw-core#field-and-form-wording)):
+    - `placeholder` on a select sets its empty choice’s text.
+    - `autocomplete` on a field prints the attribute browsers and assistive tech use to fill it in.
+    - `messages.general` replaces the generic failure message.
+  - The `taw_form_css_enqueue` filter keeps the form stylesheet off pages without a form ([details](/taw-core#load-the-form-stylesheet-only-where-forms-are)). If a form prints there anyway, its stylesheet comes with it.
+- **taw-theme v1.13.11** and **taw-gutenberg v0.3.93** lock taw/core 1.107.0.
+
+</Update>
+
 <Update label="2026-11-26" description="taw/core v1.106.1: a content:import dry run with staged files lists a file that isn’t in the folder as missing, as the import does. taw-theme v1.13.10 and taw-gutenberg v0.3.92." tags={["taw/core", "taw-theme", "taw-gutenberg", "fix"]}>
 
 ## November 2026: staged dry runs match the import

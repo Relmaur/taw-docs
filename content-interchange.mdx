@@ -192,8 +192,13 @@ users → terms → media (sideload + build old→new ID map) → posts → comm
    directory — and its path is named in the report, along with an **import journal**
    (`import-*.json`, v1.86.0+). If either can't be written, nothing is imported. A record that
    fails is listed under *failed* and the rest of the import carries on.
-2. **Media** is matched to an existing attachment by its path under uploads (`2024/05/photo.jpg`),
-   then by filename, or sideloaded from `url` with its title / description / alt / caption (a caption
+2. **Media** is matched first to a file an earlier import brought for it (v1.107.0). Each file an
+   import brings records what it was (its URL, or its path in the snapshot) and a hash of its bytes as
+   they arrived, so the next import finds it even after WordPress converted it to AVIF or WebP or
+   scaled it (`-scaled`). Importing the same snapshot with the same staged files again adds nothing;
+   a file whose bytes changed comes in as a new file. (Before v1.107.0, every re-import with
+   `--staged` added another copy of each image.) Then media is matched by its path under uploads
+   (`2024/05/photo.jpg`), then by filename, or sideloaded from `url` with its title / description / alt / caption (a caption
    keeps its markup). A downloaded file goes into the source's month folder, so two files that share
    a name stay two files; a `-scaled` image is downloaded as its original, and WordPress makes the same
    scaled copy; the filename match never takes a file downloaded from another address; a download
@@ -234,6 +239,12 @@ users → terms → media (sideload + build old→new ID map) → posts → comm
    (both columns) and terms per taxonomy travel. Author resolves login → email; when this site
    lacks it, a post already here keeps its author and a new post gets the importing user (both
    with a warning; before v1.100.0 existing posts went to the importing user too). A failed write is reported and nothing else is written for that post.
+   A record can carry only some of a post's values: on an update, a `title`, `status`, `excerpt`,
+   `content` or `menu_order` it leaves out stays as the post has it, so a record with only `fields`
+   changes only those fields (v1.107.0; before, it blanked the content and excerpt). A value that's
+   present but empty (`"content": ""`) still clears it. A new post gets the defaults: the slug as
+   title, published, empty content. The dry run and `content:diff` show no change for a value the
+   record leaves out. Exports always carry every value, so a full snapshot imports as before.
 6. **Users** via `wp_insert_user` / `wp_update_user`. Roles are **sanitised against the roles
    the target site actually defines** — a role the target doesn't have is never granted, and a
    user whose source roles don't exist here keeps the role they have. New accounts get a random
@@ -388,7 +399,9 @@ there, older. After A is imported into B, the suite checks that:
 
 Since v1.98.0 it also publishes A's edits to B the way taw-fleet does: a value edited on both
 sides is flagged, a kept value stays B's, files come from staged bytes with no download, and undo
-puts B back.
+puts B back. Since v1.107.0 it imports the same images twice, staged and downloaded, with
+WordPress converting them to AVIF or WebP and scaling the big one, and checks that the second import
+adds nothing and a changed file comes in as new.
 
 Run it yourself from a `taw-core` checkout with `composer run fidelity` (WP-CLI and a MySQL server; see
 the README's *Fidelity suite*).

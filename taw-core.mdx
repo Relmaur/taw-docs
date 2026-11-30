@@ -741,7 +741,7 @@ When both `email.to_self.template` and `email.to_client.template` are set, deliv
 | `url` | URL |
 | `number` | Numeric input |
 | `textarea` | Multi-line text; accepts `rows` (default `4`) |
-| `select` | Dropdown; pass `options` as `['value' => 'Label']` |
+| `select` | Dropdown; pass `options` as `['value' => 'Label']`; `placeholder` sets the empty choice's text (taw/core 1.107.0 and later) |
 | `radio` | Radio group; pass `options`; accepts `layout` (`'horizontal'` default / `'vertical'`) |
 | `checkbox` | Boolean toggle; value is `'1'` when checked |
 | `checkbox_group` | Multiple checkboxes; pass `options`; accepts `layout`; stored as comma-separated string |
@@ -750,6 +750,8 @@ When both `email.to_self.template` and `email.to_client.template` are set, deliv
 | `wysiwyg` | Renders WordPress's own classic editor (`wp_editor()`, with `media_buttons` off) — gives TinyMCE's built-in paste-from-Word cleanup for free. Sanitized server-side with `wp_kses_post()`. |
 
 Any other value (e.g. `password`, `hidden`) is passed straight through as the HTML `type` attribute.
+
+Every input field also accepts `autocomplete` (taw/core 1.107.0 and later), printed as the attribute on its `input`, `select` or `textarea`. See [Field and form wording](#field-and-form-wording).
 
 ### Submit button
 
@@ -788,6 +790,38 @@ Form::register([
 <Callout kind="info">
   The URL is checked when the form is submitted. If it points to another site, or isn't a URL at all, the form ignores it: it shows the success message as if `redirect` weren't set, and logs one `form.redirect_rejected` warning with the form's id. Submitted data never goes into the log.
 </Callout>
+
+### Field and form wording
+
+Three settings let your forms use your own words and help browsers fill them in (taw/core 1.107.0 and later). A form without them works as before.
+
+| Setting | Where | What it does |
+| ------- | ----- | ------------ |
+| `placeholder` | a `select` field | The text of the empty choice, instead of “Select an option…”. Each select can have its own, which helps when labels are visually hidden. |
+| `autocomplete` | any `input`, `select` or `textarea` field | Printed as the `autocomplete` attribute. Set it on the fields that ask for the visitor’s own details, so browsers and assistive tech can fill them in (WCAG 2.2 AA, 1.3.5 Identify Input Purpose). It’s never guessed from the field’s type or name. |
+| `messages.general` | the form | What the visitor sees when sending fails unexpectedly, instead of “Something went wrong. Please try again.”. It also replaces “A network error occurred. Please try again.” when the request itself fails. |
+
+```php
+Form::register([
+    'id'       => 'contact',
+    'messages' => ['general' => "We couldn't send this. Please write to hello@example.com."],
+    'fields'   => [
+        ['id' => 'first', 'label' => 'First name', 'type' => 'text', 'autocomplete' => 'given-name'],
+        ['id' => 'email', 'label' => 'Email', 'type' => 'email', 'autocomplete' => 'email'],
+        ['id' => 'topic', 'label' => 'Topic', 'type' => 'select', 'placeholder' => 'Topic', 'options' => ['a' => 'Accounting']],
+    ],
+]);
+```
+
+### Load the form stylesheet only where forms are
+
+Forms are registered on every request, so `form.css` loads on every page, even pages without a form. To keep it off the pages you know have no form, return `false` from the `taw_form_css_enqueue` filter (taw/core 1.107.0 and later):
+
+```php
+add_filter('taw_form_css_enqueue', static fn (bool $enqueue): bool => is_page('contact') ? $enqueue : false);
+```
+
+If a form prints on one of those pages anyway, it brings its stylesheet with it: the `<link>` prints right before the form, so the form never shows unstyled. Without the filter, nothing changes.
 
 ### Styling hooks
 
