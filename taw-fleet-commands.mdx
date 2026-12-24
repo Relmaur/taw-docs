@@ -10,6 +10,8 @@ description: "Every taw-fleet command and flag, the JSON output, the doctor find
 | Flag | Default | Does |
 |---|---|---|
 | `--offline` | off | Don't ask GitHub for the newest versions; use the cache. Works on every command. `doctor` and `show` also skip production, BugSmash and pull requests, `comments` uses BugSmash's 5-minute cache, and the dashboard has no PR or DEPLOY columns |
+| `--fleet <name>` | | Work on this [fleet](/taw-fleet#more-than-one-fleet) (`~/.config/taw-fleet/fleets/<name>.toml`) |
+| `--config <file>` | `$TAW_FLEET_CONFIG`, else `~/.config/taw-fleet/config.toml` | Work on the fleet with this settings file |
 | `--window` | `true` | `taw-fleet` alone only. Opens the dashboard in a new terminal window. `--window=false` keeps it in the current terminal. Wins over the `window` setting |
 | `--site <site>` | | `taw-fleet` alone only. Opens the dashboard on that site, its details showing. What a [notification](#watch)'s click runs |
 
@@ -30,20 +32,37 @@ When a site has several TAW themes, commands that work on a theme take `--theme 
 
 ## JSON output
 
-Only these commands take `--json`:
+Every `--json` output is one object that starts with two fields (taw-fleet 2.0.0+):
 
-| Command | Top-level shape |
+- **`schema`**: the contract's version, now `1`. It changes only when a field is renamed, removed or changes type. New fields can appear without a change, so ignore the ones you don't know. Refuse a schema you don't know.
+- **`fleet`**: the [fleet](/taw-fleet#more-than-one-fleet) the output is about, `default` when it has no name.
+
+| Command | Fields after `schema` and `fleet` |
 |---|---|
-| `list` | `{ "sites": [Site], "scanned_at", "latest": {…}, "errors": [{ "stage", "error" }] }`. TAW sites with their TAW themes only, unless `--all`. `latest` holds the newest `taw/core`, `taw-theme`, `taw-gutenberg` and `taw-fleet` tags |
-| `show` | `{ "site": Site, "findings": [Finding], "latest": {…} }` |
-| `doctor` | `{ "scanned_at", "counts": { "error", "warn", "info" }, "findings": [Finding], "clean": ["<folder>"] }`. `clean` lists the TAW sites with no finding |
-| `live` | `{ "<folder>": Production }`, one entry per production site |
-| `comments` | `{ "<folder>": Feedback }`, one entry per site with a BugSmash project. Each carries `open`, `oldest_at` and the five newest `comments` |
-| `comments projects` | `[{ "id", "name", "type", "short_url", "frontend_url", "project_versions" }]` |
-| `prs` | `{ "themes": [{ "site", "theme", "github": RepoState }] }` |
-| `sync` | `bin/taw sync`'s report: `{ "taw_core", "tier1", "tier2", "applied", "errors", "clean" }` |
-| `inspect` | `bin/taw inspect`'s JSON, unchanged |
-| `create` | `{ "name", "slug", "site_id", "url", "admin_url", "admin_user", "admin_password", "kind", "theme_dir", "theme_path", "taw_core", "commit", "warnings" }`. It includes the password |
+| `fleets` | `fleets`: each with `name`, `default`, `current`, `settings`, `folder`, and `args`, what to put before a command to run it on that fleet |
+| `list` | `sites`, `scanned_at`, `latest`, `errors`. TAW sites with their TAW themes only, unless `--all`. `latest` holds the newest `taw/core`, `taw-theme`, `taw-gutenberg` and `taw-fleet` tags |
+| `show` | `site`, `findings`, `latest`, `notes` |
+| `doctor` | `scanned_at`, `counts` (`error`, `warn`, `info`), `findings`, `clean` (the TAW sites with no finding) |
+| `prs` | `themes`: each with `site`, `theme`, `github` |
+| `ready` | `themes`: each with `site`, `theme`, `steps` |
+| `skills` | `site`, `theme`, `skills`: each with `name`, `description`, `owner` |
+| `notes` | `site`, `file`, `notes`, or `note` after adding one |
+| `restore` | `site`, `keep`, `folder`, `points` |
+| `live` | `production`: one entry per production site, by site folder |
+| `comments` | `comments`: one entry per site with a BugSmash project, by site folder. Each has `open`, `oldest_at` and the five newest `comments` |
+| `comments projects` | `projects` |
+| `deploy profiles` | `profiles` |
+| `publish history` | `published` |
+| `watch --once` | `first`, `events`, `problems` |
+| `sync` | `taw_core`, `tier1`, `tier2`, `applied`, `errors`, `clean` |
+| `inspect` | `inspect`: `bin/taw inspect`'s JSON, unchanged |
+| `create` | `name`, `slug`, `site_id`, `url`, `admin_url`, `admin_user`, `kind`, `theme_dir`, `theme_path`, `taw_core`, `commit`, `warnings`. `admin_password` too, only with `--show-password` |
+
+The [full contract](https://github.com/Relmaur/taw-fleet/blob/main/docs/json-contract.md) is in taw-fleet's repository, with the outputs of `publish`, `report` and `launch-report`.
+
+<Callout kind="alert">
+  Scripts written for taw-fleet 1.x need a change where the output was a bare list or a map by site. It's now under a key: `live` under `production`, `comments` under `comments`, `comments projects` under `projects`, `deploy profiles` under `profiles`, `publish history` under `published`, `ready` under `themes`, and `inspect` under `inspect`. `create --json` leaves out `admin_password` unless you add `--show-password`.
+</Callout>
 
 A **Finding** is `{ "severity": "error" | "warn" | "info", "code", "site_id", "site", "theme", "message", "fix" }`. A **Site** carries its Local details, its `themes` (each with `core`, `git`, `drift`, `github`, `account`, `skills_missing`…; `git.remote` is `taw.json`'s delivery remote when it isn't `origin`, `git.foreign_upstream` the other repository a branch tracks), and `production` and `feedback` once they've been read. `taw-fleet show <site> --json` is the quickest way to see every field.
 
@@ -81,9 +100,12 @@ A **Finding** is `{ "severity": "error" | "warn" | "info", "code", "site_id", "s
 | [`watch`](#watch) | A macOS notification when something needs you |
 | [`restore`](#restore) | A site's restore points, and putting one back |
 | [`report`](#report) | A site's monthly report for its client |
+| [`skills`](#skills) | A theme's Claude Code skills, and the first message that starts one |
 | [`chat`](#chat) | What the dashboard's chat (`>`) tells Claude |
 | [`init`](#init) | Set up the fleet folder (`~/TAW Fleet`) |
 | [`config`](#config) | The settings file |
+| [`fleets`](#fleets) | The fleets on this Mac |
+| [`herdr`](#herdr) | Install the Herdr Integration |
 | [`self-update`](#self-update) | Replace taw-fleet with the newest release |
 | [`version`](#version) | The version |
 | [`completion`](#completion) | Shell completion scripts |
@@ -336,7 +358,8 @@ In a terminal, anything missing is asked in a form. Otherwise give the name, `--
 | `--theme-dir <folder>` | From the name | The theme's folder in `wp-content/themes` |
 | `--php <version>` | Local's preferred | A PHP version Local has downloaded, such as `8.2` or `8.2.30` |
 | `--web-server <name>` | Local's preferred | `nginx` or `apache`, optionally with a version |
-| `--json` | | Print the result as JSON, password included |
+| `--json` | | Print the result as JSON, without the password |
+| `--show-password` | | With `--json`, include the admin password |
 | `-y`, `--yes` | | Don't ask |
 
 ```bash
@@ -578,6 +601,14 @@ Makes a site's monthly report: availability (from `watch`), updates and changes,
 | `report key import` | Store a PageSpeed Insights API key from stdin in the Keychain |
 | `report key show` | Say where the key comes from, never the key |
 
+### skills
+
+```bash
+taw-fleet skills <site> [skill] [--json] [--theme <folder>]
+```
+
+With only the site, lists the theme's Claude Code skills, then the fleet's. With a skill, prints the first message the dashboard's `a` gives Claude Code: use the skill, with what taw-fleet knows about the site.
+
 ### chat
 
 ```bash
@@ -607,6 +638,27 @@ Writes the [fleet folder](/taw-fleet#the-fleet-folder), `~/TAW Fleet/`: a `CLAUD
 | `config open-at-login [on\|off]` | With no value, say whether the dashboard opens at login. `on` sets `open_at_login = true` and adds the login agent; `off` sets it to `false` and removes the agent. See [Open at login](/taw-fleet#open-at-login) |
 
 Every key is on the [taw-fleet page](/taw-fleet#settings).
+
+### fleets
+
+```bash
+taw-fleet fleets [--json]
+```
+
+Every [fleet](/taw-fleet#more-than-one-fleet) on this Mac, with its settings file and folder.
+
+### herdr
+
+```bash
+taw-fleet herdr install [--where] [--exe <path>]
+```
+
+Installs or updates the [Herdr Integration](/taw-fleet-herdr). Run it again after each taw-fleet upgrade.
+
+| Flag | Does |
+|---|---|
+| `--where` | Print the folder it installs into, and change nothing |
+| `--exe <path>` | The taw-fleet the integration runs. Default: the one on your `PATH` |
 
 ### self-update
 
@@ -703,6 +755,7 @@ Each Mac needs its own copy.
 |---|---|
 | `GITHUB_TOKEN`, `GH_TOKEN` | GitHub token for newest versions, pull requests, deploys and merging. Without either, taw-fleet uses `gh auth token` when the gh CLI is signed in. The token is only sent to GitHub |
 | `BUGSMASH_API_KEY` | The BugSmash API key, used when the Keychain has none |
+| `TAW_FLEET_CONFIG` | The fleet's settings file, like `--config` |
 | `XDG_CONFIG_HOME` | The settings folder becomes `$XDG_CONFIG_HOME/taw-fleet` |
 | `TAW_FLEET_HOME` | Use another home folder, for example a copy of Local's `sites.json` for testing |
 | `TAW_FLEET_THEME` | `light` or `dark`: the color palette. Default: from `COLORFGBG`, else dark; the dashboard also asks the terminal |
@@ -713,6 +766,7 @@ Each Mac needs its own copy.
 | Path | Holds |
 |---|---|
 | `~/.config/taw-fleet/config.toml` | The settings (see [Settings](/taw-fleet#settings)) |
+| `~/.config/taw-fleet/fleets/<name>.toml` | Another [fleet](/taw-fleet#more-than-one-fleet)'s settings. The rest of its state is under `fleets/<name>/` in the folders below |
 | `~/.config/taw-fleet/companion-keys.json` | The production sites' pinned public keys, by site folder |
 | `~/Library/Caches/taw-fleet/github/` | The newest release tags, cached for an hour |
 | `~/Library/Caches/taw-fleet/live/` | Production checks, cached for 5 minutes |

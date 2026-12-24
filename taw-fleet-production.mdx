@@ -386,6 +386,7 @@ taw-fleet report awesome-company --print        # the Markdown only, nothing sav
 
 - **Told once:** each failed run, failing commit, new comment or ready pull request is told the first time it's seen. A check that can't reach GitHub, a site or BugSmash keeps what the last one saw, so old news doesn't come back after an outage.
 - **Clicking:** opens the dashboard on the site through `terminal-notifier`, which the Homebrew cask installs. Without it, or with its notifications turned off, the notification still comes, through Script Editor, and clicking it doesn't open the dashboard.
+- **In Herdr:** with the [Herdr Integration](/taw-fleet-herdr#watch-alerts-as-toasts), alerts also show as Herdr toasts, and while Herdr runs a click opens the dashboard there.
 - **Uptime:** each production site's checks are kept per day, for its monthly report.
 
 | Command | Does |

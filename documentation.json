@@ -97,6 +97,11 @@
                 "icon": "rocket"
               },
               {
+                "title": "Herdr Integration",
+                "path": "taw-fleet-herdr",
+                "icon": "panels-top-left"
+              },
+              {
                 "title": "TAW Companion",
                 "path": "taw-hub-companion",
                 "icon": "satellite-dish"

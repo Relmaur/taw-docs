@@ -5,6 +5,20 @@ description: >-
   taw-fleet and the TAW Companion.
 ---
 
+<Update label="2026-12-23" description="taw-fleet v2.0.0: the dashboard inside Herdr, more than one fleet on a Mac, and one JSON contract for scripts. Scripts that read --json need a look." tags={["taw-fleet", "feature", "breaking"]}>
+
+## December 2026: taw-fleet 2.0, fleets and the Herdr Integration
+
+- **taw-fleet v2.0.0:**
+  - **[Herdr Integration](/taw-fleet-herdr):** `taw-fleet herdr install` puts the dashboard inside Herdr, with the terminal dashboard's actions and keys, and `watch` alerts as toasts. When taw-fleet runs in a Herdr terminal, what it opens becomes a tab instead of a new window.
+  - **[More than one fleet](/taw-fleet#more-than-one-fleet):** keep a client's sites apart from your own, each fleet with its own settings, folder, notes, reports and notifications. With one fleet, nothing changes.
+  - **Breaking, for scripts:** every `--json` output is now one object that starts with `schema` and `fleet`. Outputs that were a bare list or a map by site moved under a key, such as `live` under `production`. See [JSON output](/taw-fleet-commands#json-output) for the full list.
+  - **Breaking, for scripts:** `create --json` no longer includes the new site’s admin password. Add `--show-password` if a script needs it.
+  - **New commands:** `fleets`, `herdr install` and [`skills`](/taw-fleet-commands#skills).
+- After upgrading, run `taw-fleet init` and reconnect the taw-fleet MCP server in your AI app. Upgrade before you add `[fleet]` to the settings: older versions refuse it.
+
+</Update>
+
 <Update label="2026-11-30" description="taw/core v1.107.0: re-importing the same images no longer adds copies, a partial import record leaves the rest of a post alone, and forms get per-field wording, autocomplete and a way to load their stylesheet only where they are. taw-theme v1.13.11 and taw-gutenberg v0.3.93." tags={["taw/core", "taw-theme", "taw-gutenberg", "feature", "fix"]}>
 
 ## November 2026: re-imported media, partial records, form settings

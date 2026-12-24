@@ -167,6 +167,10 @@ The PR and DEPLOY columns, `M` and `taw-fleet merge` moved to [Pull requests and
 
 `taw-fleet watch install` sends a macOS notification when a deploy fails, a production site goes down, a client comments or an update is ready to merge. See [Notifications](/taw-fleet-production#notifications).
 
+## Inside Herdr
+
+If you work in [Herdr](https://herdr.app), `taw-fleet herdr install` puts the dashboard inside it, with every action and the alerts as toasts. See [Herdr Integration](/taw-fleet-herdr).
+
 ## Commands
 
 Every command, flag and JSON shape is in the [Command reference](/taw-fleet-commands).
@@ -223,6 +227,7 @@ github_account = "acme-studio"
 | `[create] admin_user`, `admin_email` | The default WordPress admin for new sites | No; checked when you create a site |
 | `[create] php` | A PHP version Local has downloaded, such as `"8.2.30"`. Empty: Local's preferred | No; checked when you create a site |
 | `[create] web_server` | `"nginx"` or `"apache"`, optionally with a version. Empty: Local's preferred | No; checked when you create a site |
+| `[fleet]` | This [fleet](#more-than-one-fleet)'s name, folder and sites. Only needed with more than one fleet | Name, folder, and `include` or `exclude` but not both |
 | `[sites.<folder>] production_url` | The production site. Turns on the LIVE column, `P`, `C`, `live` and `wp-remote` for that site | Must start with `https://` or `http://` |
 | `[sites.<folder>] notes` | Free text added to the update prompt `h` and `A` build | No |
 | `[sites.<folder>] github_account` | The GitHub account the site's theme belongs to, when it isn't yours (for example before it has a remote) | No |
@@ -251,6 +256,55 @@ taw-fleet config open-at-login off
 ```
 
 If you change `open_at_login` in the file by hand, the dashboard's next start adds or removes the agent to match. After a Homebrew upgrade the agent keeps working, because it runs Homebrew's `taw-fleet` link.
+
+### More than one fleet
+
+One Mac can hold more than one fleet: your own sites, and a client's kept apart from them (taw-fleet 2.0.0+). A fleet is a settings file and the sites it holds. Each has its own fleet folder, notes, reports, restore points and notifications. With one fleet, you have nothing to set up.
+
+Your settings file, `~/.config/taw-fleet/config.toml`, is the default fleet. Every other fleet has its own file, `~/.config/taw-fleet/fleets/<name>.toml`, or a link there to a file you keep with the client's work:
+
+```toml title="~/.config/taw-fleet/fleets/acme-studio.toml"
+[fleet]
+name = "acme-studio"
+mark = "🟢"
+dir = "~/Work/Acme Studio/Fleet"
+include = ["acme-site"]
+
+[sites.acme-site]
+production_url = "https://acme.example"
+```
+
+Then leave those sites out of the default fleet:
+
+```toml title="~/.config/taw-fleet/config.toml"
+[fleet]
+name = "personal"
+exclude = ["acme-site"]
+```
+
+| Key in `[fleet]` | What it does |
+|---|---|
+| `name` | The fleet's name: lower case letters, digits and `-`. For another fleet, the same as its file's name |
+| `mark` | An emoji shown beside the name |
+| `dir` | The fleet's folder, instead of `~/TAW Fleet`. Needed for every fleet but the default one, and can't overlap `~/TAW Fleet` |
+| `include` | Only these Local sites, by folder name |
+| `exclude` | Every Local site but these. Use `include` or `exclude`, not both |
+| `herdr_space` | The Herdr space the [Herdr Integration](/taw-fleet-herdr) opens this fleet's tabs in |
+
+```bash
+taw-fleet fleets                              # every fleet, its settings and folder
+taw-fleet --fleet acme-studio                 # the dashboard on that fleet
+taw-fleet --fleet acme-studio init            # write its fleet folder
+taw-fleet --fleet acme-studio watch install   # its own notifications
+```
+
+taw-fleet works on the fleet you name with `--fleet` or `--config`, then the one in `$TAW_FLEET_CONFIG`, then the one whose linked settings file is in the folder you're in or above it, and otherwise the default.
+
+A site outside the fleet is invisible to every command, report and AI tool, and a command never opens another fleet's settings unless you name that fleet.
+
+<Callout kind="alert">
+  Upgrade taw-fleet to 2.0.0 on every Mac that shares the settings before you add `[fleet]`: older versions refuse a settings file that has it.
+</Callout>
 
 ### Nerd Font icons
 

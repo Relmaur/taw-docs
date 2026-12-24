@@ -1,0 +1,92 @@
+---
+title: "Herdr Integration"
+description: "Use taw-fleet inside Herdr: install the Herdr Integration, run the dashboard as a Herdr tab, act on sites from it, and get watch alerts as Herdr toasts."
+---
+
+[Herdr](https://herdr.app) is a terminal workspace app for the Mac. taw-fleet 2.0.0+ works with it in two ways:
+
+- **The Herdr Integration** puts taw-fleet's dashboard inside Herdr, with every fleet on your Mac in one view.
+- **Tabs instead of windows:** when you run taw-fleet in a Herdr terminal, whatever it opens becomes a tab in the same Herdr space.
+
+Herdr is optional. Outside it, taw-fleet works as it always has.
+
+## Install the Herdr Integration
+
+<Steps>
+  <Step title="Install it" icon="download">
+    ```bash
+    taw-fleet herdr install
+    ```
+
+    This copies the integration, a Herdr mod, into Herdr's mods folder. Herdr picks it up at once. `taw-fleet herdr install --where` prints that folder and changes nothing.
+  </Step>
+  <Step title="Open it" icon="layout-dashboard">
+    In Herdr's command palette, choose **TAW Fleet**. You can also place it in a layout: it works as a whole tab or as a narrow block.
+  </Step>
+  <Step title="After each taw-fleet upgrade, install it again" icon="refresh-cw">
+    Run `taw-fleet herdr install` again, so the integration matches the new version. Each file it changes is first copied beside itself as `<file>.bak-YYYYMMDD-HHMMSS`.
+  </Step>
+</Steps>
+
+## What it shows
+
+Each [fleet](/taw-fleet#more-than-one-fleet) has its own section, with its sites and their themes: taw/core (▲ when behind), production (LIVE), open client comments (FB), git and open pull requests (⇡), and the findings. taw-theme and taw-gutenberg, when you have them, come last under **TAW ecosystem**. Colors come from your Herdr theme.
+
+`↑`/`↓` move between sites and `enter` shows a site's details: one card each for Local, production, theme, git and GitHub, client feedback, findings, notes and actions. Click a card's heading to fold it. `←`/`→` fold and show the details.
+
+Press `/` to filter, with the [same words as the terminal dashboard](/taw-fleet-dashboard#filter). The chips under the box filter by state or tag: click one to show only those sites, shift-click to leave them out.
+
+## Act on a site
+
+The keys are the [terminal dashboard's](/taw-fleet-dashboard#keys), and the details list every action. One that can't run now is dimmed and says why.
+
+| What you do | Where it runs |
+|---|---|
+| Work on a site, update, merge, pull or publish content, restore, report, check the scaffold, create a site | A split below the dashboard. It stays when the command ends, with its output. When the dashboard is a block in a layout, a new tab instead |
+| Start, stop, restart, go back to the site's branch | The background. A notification says how it went |
+| Claude Code in the theme's folder (`c`) or the fleet's (`>`) | The split. A Claude still running there is never replaced |
+| Hand an update (`A`) or the client's comments (`X`) to Claude | A new tab, with the prompt as Claude's first message |
+
+What changes something asks first, in Herdr's confirm dialog. When you need to see something before you decide, such as the preview of a content pull, it asks in its own terminal after showing it.
+
+## Refresh
+
+`L`, or the refresh icon in the header, asks GitHub, production and BugSmash again. `r` reads every fleet again from what's saved. When the terminal dashboard or `taw-fleet watch` reads something new, the integration shows it too.
+
+The header says how the refresh went:
+
+- **While it runs:** what it's asking, and for how long.
+- **✓ Updated just now:** everything answered.
+- **Not refreshed, in amber:** what couldn't be read. Hover for the reason, or click to ask again. Those parts keep their last answer.
+
+A refresh that takes longer than 90 seconds is given up.
+
+## Watch alerts as toasts
+
+With [notifications](/taw-fleet-production#notifications) on, each alert also shows as a Herdr toast that names its fleet. Click it to show that site in the dashboard. While Herdr runs, clicking the Mac notification does the same.
+
+- Alerts older than 15 minutes don't show as toasts.
+- More than four at once show as the newest three and one “N more”.
+- `taw-fleet watch test <site>` sends one, so you can see it arrive.
+
+## Tabs instead of windows
+
+When taw-fleet runs in a Herdr terminal, these open as tabs in the same space instead of new terminal windows: the chat (`>`), hand-offs and skills, updating every theme with Claude, Vite from `work`, and the dashboard itself. If Herdr doesn't answer, the window opens as before.
+
+To open a fleet's tabs from the Herdr Integration in a certain Herdr space, name the space in the fleet's settings:
+
+```toml title="config.toml"
+[fleet]
+herdr_space = "Client work"
+```
+
+## Troubleshooting
+
+<ExpandableGroup>
+  <Expandable title="The dashboard says it needs another taw-fleet version" default-open="false">
+    The integration and taw-fleet are from different versions. Run `taw-fleet herdr install` again.
+  </Expandable>
+  <Expandable title="The header stays amber" default-open="false">
+    Hover over it for the reason. The usual ones are no network, a GitHub sign-in that ended, or a production site that didn't answer. `taw-fleet doctor` lists the same problems with their fixes.
+  </Expandable>
+</ExpandableGroup>
