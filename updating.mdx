@@ -133,7 +133,7 @@ In [taw-fleet](/taw-fleet), `u` on a site (or `taw-fleet update <site>`) is **Up
 
 - **A theme on an older taw/core** gets one step too: taw-fleet first installs the newest taw/core in `vendor/`, puts `composer.lock` back, and lets the new `update` do the rest.
 - **When an update stops,** taw-fleet offers **Fix with Claude**, which starts Claude Code with the report as its prompt (it asks before pushing and never merges), or **Do it myself**, which opens the report in your editor.
-- **`U`** (or `taw-fleet update --all`) updates every client theme that needs it, one after another, each with its own pull request. A theme that stops doesn't stop the others.
+- **`U`** (or `taw-fleet rollout`) takes every client site that's ready to production, one after another: update, CI, merge, deploy, and a check of the live site. `2` in its question (or `taw-fleet update --all`) stops at the pull requests.
 
 Details: [Dashboard and keys](/taw-fleet-dashboard#update-a-theme).
 

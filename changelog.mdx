@@ -5,6 +5,19 @@ description: >-
   taw-fleet and the TAW Companion.
 ---
 
+<Update label="2026-12-28" description="taw-fleet v2.2.0: U takes every client site that’s ready to the newest taw/core in production, after one question." tags={["taw-fleet", "feature"]}>
+
+## December 2026: the rollout
+
+- **taw-fleet v2.2.0:**
+  - **[Roll out to production](/taw-fleet-dashboard#roll-out-to-production):** `U`, or [`taw-fleet rollout`](/taw-fleet-commands#rollout), takes every client site that’s ready through update, CI, merge, deploy and a check of the live site, one after another. It checks everything again right before each merge, and a failure after a merge stops the rest.
+  - `U` used to stop at the pull requests. `2` in its question still does, and so does `taw-fleet update --all`.
+  - `--only <site>` tries a new release on one site first.
+  - Questions longer than the window now wrap instead of being cut off.
+- If you use Herdr, run `taw-fleet herdr install` again after upgrading: its `U` runs the rollout too.
+
+</Update>
+
 <Update label="2026-12-28" description="taw-fleet v2.1.0: rollout --plan shows which sites can go to the newest taw/core on one approval, and doctor stops calling a blocked pull request ready." tags={["taw-fleet", "feature", "fix"]}>
 
 ## December 2026: planning a rollout

@@ -124,7 +124,7 @@ You can stop after any stage ("just build it in Local") and pick up later. Image
 
 `u` in the dashboard, or `taw-fleet update <site>`, updates a site in one step. It runs the theme's own `vendor/bin/taw update` with the site's PHP and Local's Composer, after one question in the words of the theme's `taw.json`. On a new branch it updates taw/core, applies the framework files, runs the migrations and the checks, commits, and opens a pull request for you to merge. If a step fails, nothing is pushed, and you choose: Fix with Claude, or Do it myself from the same report.
 
-`U`, or `taw-fleet update --all`, does the same for every client theme that needs it, one after another, each ending in its own pull request. No agent is involved.
+`U`, or `taw-fleet rollout`, goes further for every client site that's ready: update, CI, merge, deploy, and a check of the live site, one site after another, after one question. See [Roll out to production](/taw-fleet-dashboard#roll-out-to-production). To stop at the pull requests, press `2` in its question, or run `taw-fleet update --all`. No agent is involved.
 
 All of it is on [Dashboard and keys](/taw-fleet-dashboard#update-a-theme), with `A` and `h` (hand the update to Claude Code) and `y` and `S` (check and apply the taw-theme scaffold). What the update does inside the theme is on [Updating a site](/updating).
 

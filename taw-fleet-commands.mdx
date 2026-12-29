@@ -91,7 +91,7 @@ A **Finding** is `{ "severity": "error" | "warn" | "info", "code", "site_id", "s
 | [`publish`](#publish) | The Local site's content to production, after a field-by-field review; `undo`, `history` |
 | [`wp-remote`](#wp-remote) | The production site's REST API, as its bot user |
 | [`prs`](#prs) | Open pull requests, CI and deploys |
-| [`rollout`](#rollout) | Plan bringing every client site to the newest taw/core. Only reads |
+| [`rollout`](#rollout) | Every client site that's ready to the newest taw/core, in production |
 | [`merge`](#merge) | Merge a pull request (deploys production) |
 | [`ready`](#ready) | What a site has and still needs (the SETUP checklist) |
 | [`repo`](#repo) | Put a new site's theme on GitHub |
@@ -458,24 +458,29 @@ For every TAW theme with a GitHub repository: its open pull requests with their 
 ### rollout
 
 ```bash
+taw-fleet rollout [--only <site>]... [--yes]
 taw-fleet rollout --plan [--json]
 ```
 
-Sorts every client TAW theme for a rollout to the newest taw/core (taw-fleet 2.1.0+). It only reads: no update, merge or deploy runs. Needs a GitHub token.
+Takes every client site that's ready to the newest taw/core in production, one after another, after one question (taw-fleet 2.2.0+). See [Roll out to production](/taw-fleet-dashboard#roll-out-to-production) for each step. It first prints the plan, with every client theme in a lane:
 
 | Lane | Means |
 |---|---|
-| Safe | One approval could take it to production: its default branch is clean and already deployed, or its update's pull request passed CI and changes only `composer.lock` |
+| Safe | It goes: its default branch is clean and already deployed, or its update's pull request passed CI and changes only `composer.lock` |
 | Look first | Something needs a person, each with its reason: uncommitted work, CI that failed or never ran, a conflict, other work waiting to deploy, no production URL, or a `taw.json` that doesn't deliver by pull request |
 | Nothing to roll out | It has the newest taw/core and no update open |
 | Left out | It left WordPress, or its settings say `rollout = false` |
 
-It also names the weekly Framework Sync pull request that an update replaces, so you can close it once the update is merged. To keep a site out of every rollout, set `rollout = false` under its `[sites.<folder>]` in the settings.
+To keep a site out of every rollout, set `rollout = false` under its `[sites.<folder>]` in the settings. Needs a GitHub token, and the live sites' companions.
 
 | Flag | Does |
 |---|---|
-| `--plan` | Show the plan. Required: this version doesn't run the rollout |
-| `--json` | Print JSON |
+| `--plan` | Show the plan. Changes nothing |
+| `--only <site>` | Only this site. Repeatable. Try a new release on one site first |
+| `--json` | Print the plan as JSON, with `--plan` |
+| `-y`, `--yes` | Don't ask |
+
+Exits `1` when a site stopped, failed or didn't start.
 
 ### merge
 

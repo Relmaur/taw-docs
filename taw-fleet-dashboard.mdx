@@ -120,7 +120,7 @@ These are grouped as the `:` palette groups them.
 | Theme · Code | `e`, `f`, `t` | Open the theme in your editor, in Finder, in a terminal |
 | Theme · Code | `a` | Ask Claude: pick one of the theme's skills. See [Skills](#skills) |
 | Theme · Update | `u` | Update this site: the theme's own `vendor/bin/taw update`. One question first. See [Update a theme](#update-a-theme) |
-| Theme · Update | `U` | Update every client theme that needs it, one after another. One question first |
+| Theme · Update | `U` | Roll out: every client site that's ready to the newest taw/core, in production, one after another. One question first; `2` in it only opens the pull requests |
 | Theme · Update | `A` | Hand this theme's update to Claude Code |
 | Theme · Update | `h` | Show the update prompt. On that screen, `A` sends it to Claude Code, `c` copies it, `↑` `↓` scroll, `esc` goes back |
 | Theme · Update | `y` | Check the theme against the taw-theme scaffold. Read-only |
@@ -316,7 +316,7 @@ Under the site's skills, `a` lists the **fleet skills**: work on the whole fleet
 | Skill | Does |
 |---|---|
 | `fleet-check` | The morning check. Reads doctor, production, client comments, pull requests and `watch`, then writes one summary, most urgent first, with the next action for each item. Changes nothing |
-| `update-fleet` | What `U` does, then the rest: the themes that stopped, and each update's merge and deploy, one site at a time, asking before each merge |
+| `update-fleet` | What `U` then `2` does, then the rest: the themes that stopped, and each update's merge and deploy, one site at a time, asking before each merge |
 | `onboard-mac` | A Mac ready for the fleet: the tools, the sites, the keys taw-fleet keeps in the Keychain, and `watch`. Asks before installing or storing anything |
 | `add-production` | The deploy to any host, in the chat: the host and its details, the deploy key to add there, the test, then the deploy setup and its pull request; after the first deploy, the launch report. It never asks for a password or a key |
 | `new-site` | A new site from a link or a brief, all the way to production: a Claude design or artifact, a Figma file, an existing website, or a description. It writes a brief for you to approve, creates the Local site, builds it with the theme's `build-site` skill, shows the reference beside the build, puts it on GitHub, sets up the deploy to your host, and ends with the launch report. See [A new site from a link](/taw-fleet#a-new-site-from-a-link) |
@@ -373,12 +373,32 @@ If a step fails, nothing is pushed. The work so far stays on the branch, and the
 
 On the command line, `taw-fleet update` prints the same summary and exits `1` when the update stops or doesn't start.
 
+### Roll out to production
+
+`U`, or `taw-fleet rollout`, takes every client site that's ready to the newest taw/core in production, on one approval. No agent is involved. The question names every site and what's left out: `1` takes them to production, `2` only [opens the pull requests](#update-every-theme-at-once).
+
+One site at a time, taw-fleet:
+
+1. **Checks that the live site answers.** Its companion must answer with a verified signature. Without that, the result couldn't be checked.
+2. **Updates the theme**, as `u` would, ending in a pull request. If that's already open, this step is skipped. An update that ran migrations or leaves steps for you stops here.
+3. **Waits for CI, then checks everything again:** the same commit, only `composer.lock` changed, no conflict, nothing else waiting to deploy, a clean theme on this Mac.
+4. **Merges and follows the deploy**, as `M` does.
+5. **Checks the live site.** It must report the new taw/core version, signed, and its home page must answer 200. Then it closes the weekly Framework Sync pull request the update replaces, if there is one.
+
+- **A site that stops before its merge** doesn't stop the others. Production is as it was.
+- **A site that fails after its merge** stops the rest: nothing else merges. taw-fleet doesn't roll back on its own. To undo one, revert its merge on GitHub, which deploys the version before.
+- **Interrupted, or fixed a failed one?** Run it again. It looks at what's there, and first checks what was merged but never seen live.
+
+**Clear the page caches when it ends** (Hummingbird, WP Rocket, the host's). The last screen lists the sites. Until then, visitors may get pages from before the update.
+
+`taw-fleet rollout --plan` shows which sites are ready and why the others aren't. See [`rollout`](/taw-fleet-commands#rollout) for the flags.
+
 ### Update every theme at once
 
-`U`, or `taw-fleet update --all`, updates every client theme that needs it, one after another, each the way `u` would: its own `vendor/bin/taw update`, as its `taw.json` says, each ending in its own pull request. No agent is involved.
+`U` then `2`, or `taw-fleet update --all`, updates every client theme that needs it, one after another, each the way `u` would: its own `vendor/bin/taw update`, as its `taw.json` says, each ending in its own pull request. No agent is involved.
 
 - **Which themes.** Those behind on taw/core, checked against GitHub right then rather than the cache, and classic themes whose last scaffold check found differences, or that have no check yet.
-- **Left out, with the reason.** Uncommitted changes, a branch other than the default, a detached HEAD, no git. The umbrella's own scaffolds are never included. `U` names both lists in its one question.
+- **Left out, with the reason.** Uncommitted changes, a branch other than the default, a detached HEAD, no git. The umbrella's own scaffolds are never included. The question names both lists.
 - **One screen.** A line per theme: `◷` waiting, the running one with its own bar and current step, `✓` with its pull request number, `✗` with the step that stopped it. Above them, the overall progress.
 - **A theme that stops doesn't stop the others.** At the end, the screen lists the pull requests opened and the themes that stopped, and the footer offers `1` Fix with Claude (a Claude Code window for each) or `2` Do it myself (each report in your editor).
 
