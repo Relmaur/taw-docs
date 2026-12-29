@@ -5,6 +5,18 @@ description: >-
   taw-fleet and the TAW Companion.
 ---
 
+<Update label="2026-12-28" description="taw-fleet v2.1.0: rollout --plan shows which sites can go to the newest taw/core on one approval, and doctor stops calling a blocked pull request ready." tags={["taw-fleet", "feature", "fix"]}>
+
+## December 2026: planning a rollout
+
+- **taw-fleet v2.1.0:**
+  - **[`rollout --plan`](/taw-fleet-commands#rollout)** sorts every client site for the newest taw/core: safe on one approval, or look first, with the reasons. It also names the weekly Framework Sync pull requests an update replaces. It only reads.
+  - `rollout = false` in a site’s settings keeps it out of every rollout. Upgrade before you add it.
+  - A fix: `doctor` reports a pull request that a repository rule holds, such as a required check that never ran, as `pr.blocked`. It used to say it was ready to merge.
+  - `prs --json` adds `merge_state`, `files` and `changed_files` to each pull request. The contract stays at schema 1.
+
+</Update>
+
 <Update label="2026-12-23" description="taw-fleet v2.0.1: Herdr toasts and Mac notifications show the TAW logo." tags={["taw-fleet"]}>
 
 ## December 2026: the TAW logo on alerts

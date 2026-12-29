@@ -91,6 +91,7 @@ A **Finding** is `{ "severity": "error" | "warn" | "info", "code", "site_id", "s
 | [`publish`](#publish) | The Local site's content to production, after a field-by-field review; `undo`, `history` |
 | [`wp-remote`](#wp-remote) | The production site's REST API, as its bot user |
 | [`prs`](#prs) | Open pull requests, CI and deploys |
+| [`rollout`](#rollout) | Plan bringing every client site to the newest taw/core. Only reads |
 | [`merge`](#merge) | Merge a pull request (deploys production) |
 | [`ready`](#ready) | What a site has and still needs (the SETUP checklist) |
 | [`repo`](#repo) | Put a new site's theme on GitHub |
@@ -454,6 +455,28 @@ For every TAW theme with a GitHub repository: its open pull requests with their 
 |---|---|
 | `--json` | Print JSON |
 
+### rollout
+
+```bash
+taw-fleet rollout --plan [--json]
+```
+
+Sorts every client TAW theme for a rollout to the newest taw/core (taw-fleet 2.1.0+). It only reads: no update, merge or deploy runs. Needs a GitHub token.
+
+| Lane | Means |
+|---|---|
+| Safe | One approval could take it to production: its default branch is clean and already deployed, or its update's pull request passed CI and changes only `composer.lock` |
+| Look first | Something needs a person, each with its reason: uncommitted work, CI that failed or never ran, a conflict, other work waiting to deploy, no production URL, or a `taw.json` that doesn't deliver by pull request |
+| Nothing to roll out | It has the newest taw/core and no update open |
+| Left out | It left WordPress, or its settings say `rollout = false` |
+
+It also names the weekly Framework Sync pull request that an update replaces, so you can close it once the update is merged. To keep a site out of every rollout, set `rollout = false` under its `[sites.<folder>]` in the settings.
+
+| Flag | Does |
+|---|---|
+| `--plan` | Show the plan. Required: this version doesn't run the rollout |
+| `--json` | Print JSON |
+
 ### merge
 
 ```bash
@@ -721,6 +744,7 @@ Codes are stable and dot-namespaced, so scripts can filter `doctor --json` on th
 | `git.no-remote` | warning | No delivery remote: `origin`, or the one `taw.json`'s `update.remote` names |
 | `pr.failing` | warning | A pull request's CI failed |
 | `pr.conflict` | warning | A pull request conflicts with the default branch |
+| `pr.blocked` | note | A repository rule holds a pull request: a required check that never ran, or a missing review. Fix: open it on GitHub (`G`) |
 | `pr.ready` | note | A pull request is ready to merge (`M`) |
 | `deploy.failed` | warning | The last deploy failed |
 | `deploy.blocked` | warning | CI failed on the default branch, so it isn't deployed |
