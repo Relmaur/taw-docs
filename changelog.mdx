@@ -5,6 +5,19 @@ description: >-
   taw-fleet and the TAW Companion.
 ---
 
+<Update label="2026-12-28" description="taw-fleet v2.3.0 clears each site’s page caches at the end of a rollout, and on demand with taw-fleet purge. TAW Companion v0.5.1, taw/core v1.108.0, taw-theme v1.13.12 and taw-gutenberg v0.3.94." tags={["taw-fleet", "taw-hub-companion", "taw/core", "taw-theme", "taw-gutenberg", "feature"]}>
+
+## December 2026: page caches cleared for you
+
+- **taw-fleet v2.3.0:**
+  - A [rollout](/taw-fleet-dashboard#roll-out-to-production) now clears each site’s page caches after its deploy, and checks that the home page no longer comes from one. A cache it can’t clear is listed at the end with the reason; it never fails the rollout.
+  - **[`taw-fleet purge <site>`](/taw-fleet-commands#purge)** does the same for one site. AI apps get it as `purge_cache`, which asks first.
+- **TAW Companion v0.5.1:** the [`/cache/purge`](/taw-hub-companion#clearing-the-page-caches) route, with a filter to add caches it doesn’t know.
+- **taw/core v1.108.0:** `taw update` and the weekly Framework Sync job also update the TAW Companion, on themes that have it. Nothing to migrate.
+- **taw-theme v1.13.12 and taw-gutenberg v0.3.94** lock taw/core v1.108.0.
+
+</Update>
+
 <Update label="2026-12-28" description="taw-fleet v2.2.0: U takes every client site that’s ready to the newest taw/core in production, after one question." tags={["taw-fleet", "feature"]}>
 
 ## December 2026: the rollout

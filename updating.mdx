@@ -19,7 +19,7 @@ taw update
     All the work goes on `taw/update-<date>-<time>`. Your main branch is untouched until you merge.
   </Step>
   <Step title="Updates taw/core">
-    Within the range the policy allows: any 1.x release, patch releases only, or a fixed version.
+    Within the range the policy allows: any 1.x release, patch releases only, or a fixed version. If the theme has the [TAW Companion](/taw-hub-companion), it's updated too, within the range `composer.json` allows (taw/core 1.108.0+).
   </Step>
   <Step title="Applies the framework's files and the migrations">
     In a classic theme, files the framework owns are replaced, and `composer.json` and `package.json` get only what the new taw/core needs, never a removal. A block theme has no scaffold files to replace. Then the migrations run, through the taw/core just installed: each change a release makes to a theme is one migration. A migration that would overwrite your own edits leaves the file alone and gives you a "For you" step instead.
@@ -28,7 +28,7 @@ taw update
     Lint, PHPStan, tests and the front-end build, as the policy lists them. A check that can't run on this machine, such as the build without `node_modules`, is marked "not run here", never passed. The `smoke` check needs WordPress running, so the update leaves it to the pull request's CI.
   </Step>
   <Step title="Commits and delivers">
-    One commit, then, as the policy says: the branch only, a pull request, or a pull request that merges itself when CI passes. For a pull request, the branch is pushed to the policy's remote and the pull request opens there with `gh`; with `branch`, nothing is pushed. If the repository has a deploy workflow, merging deploys production, as any merge does. Clear the site's page cache (Hummingbird, WP Rocket, the host's cache) once that deploy has finished, not while it runs: a cache cleared during the deploy is rebuilt from the old code.
+    One commit, then, as the policy says: the branch only, a pull request, or a pull request that merges itself when CI passes. For a pull request, the branch is pushed to the policy's remote and the pull request opens there with `gh`; with `branch`, nothing is pushed. If the repository has a deploy workflow, merging deploys production, as any merge does. Clear the site's page cache (Hummingbird, WP Rocket, the host's cache) once that deploy has finished, not while it runs: a cache cleared during the deploy is rebuilt from the old code. [`taw-fleet purge <site>`](/taw-fleet-commands#purge) does it for you.
   </Step>
 </Steps>
 
@@ -133,7 +133,7 @@ In [taw-fleet](/taw-fleet), `u` on a site (or `taw-fleet update <site>`) is **Up
 
 - **A theme on an older taw/core** gets one step too: taw-fleet first installs the newest taw/core in `vendor/`, puts `composer.lock` back, and lets the new `update` do the rest.
 - **When an update stops,** taw-fleet offers **Fix with Claude**, which starts Claude Code with the report as its prompt (it asks before pushing and never merges), or **Do it myself**, which opens the report in your editor.
-- **`U`** (or `taw-fleet rollout`) takes every client site that's ready to production, one after another: update, CI, merge, deploy, and a check of the live site. `2` in its question (or `taw-fleet update --all`) stops at the pull requests.
+- **`U`** (or `taw-fleet rollout`) takes every client site that's ready to production, one after another: update, CI, merge, deploy, a check of the live site, and its page caches cleared. `2` in its question (or `taw-fleet update --all`) stops at the pull requests.
 
 Details: [Dashboard and keys](/taw-fleet-dashboard#update-a-theme).
 

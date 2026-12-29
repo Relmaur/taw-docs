@@ -92,6 +92,7 @@ A **Finding** is `{ "severity": "error" | "warn" | "info", "code", "site_id", "s
 | [`wp-remote`](#wp-remote) | The production site's REST API, as its bot user |
 | [`prs`](#prs) | Open pull requests, CI and deploys |
 | [`rollout`](#rollout) | Every client site that's ready to the newest taw/core, in production |
+| [`purge`](#purge) | Clear a production site's page caches |
 | [`merge`](#merge) | Merge a pull request (deploys production) |
 | [`ready`](#ready) | What a site has and still needs (the SETUP checklist) |
 | [`repo`](#repo) | Put a new site's theme on GitHub |
@@ -454,6 +455,20 @@ For every TAW theme with a GitHub repository: its open pull requests with their 
 | Flag | Does |
 |---|---|
 | `--json` | Print JSON |
+
+### purge
+
+```bash
+taw-fleet purge <site> [--yes]
+```
+
+Asks the live site's companion (0.5.1+) to clear the whole site's page caches, then checks that the home page no longer comes from a cache (taw-fleet 2.3.0+). It asks first. See [which caches it knows](/taw-hub-companion#clearing-the-page-caches).
+
+Run it once a deploy has finished: a cache cleared while the deploy runs is rebuilt from the old code. A [rollout](#rollout) does it by itself.
+
+| Flag | Does |
+|---|---|
+| `--yes`, `-y` | Don't ask |
 
 ### rollout
 

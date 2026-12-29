@@ -80,6 +80,7 @@ All routes are under the `taw-hub/v1` namespace and require a valid signature fr
 | `POST` | `/content/publish/{id}/apply` | `{ token, approved: [{key, hash}], keep, take }` | `{ report, applied }`: taw/core's import report, with its journal and rollback copy |
 | `GET` | `/content/publish/journals` | — | every import and publish on the site, newest first |
 | `POST` | `/content/publish/undo` | `{ journal, dry_run }` | what undo would do (`dry_run`, the default), or what it did |
+| `POST` | `/cache/purge` | `{}` | `{ purged: [names], failed: { name: reason } }`: clears the whole site's page caches (0.5.1+, see below) |
 | `POST` | `/framework/sync` | `{ "dry_run": bool }` | the `php bin/taw sync --json` report verbatim |
 | `POST` | `/taw` | `{ "command": string, "args": string[] }` | `{ exit_code, stdout, stderr }` |
 | `POST` | `/keys/rotate` | — | `{ "public_key": "<base64>" }` — new keypair, same key id |
@@ -107,6 +108,21 @@ All routes are under the `taw-hub/v1` namespace and require a valid signature fr
 <Callout kind="alert">
   **On `proc_open`-disabled hosts** — most managed WordPress hosting (WPMU DEV, WP Engine, Kinsta, …) — `/framework/sync` and `/taw` return `503 {"error":"exec_unavailable"}`; they shell out to `bin/taw` and cannot run. `/health` reports `"exec_available": false` up front, and `/logs` keeps working — neither spawns a subprocess. Run framework sync via the theme's own `framework-sync.yml` GitHub Action on those hosts.
 </Callout>
+
+## Clearing the page caches
+
+`/cache/purge` (0.5.1+) clears every page cache it finds, for the whole site: Hummingbird, WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache, SiteGround's and WPMU DEV hosting's. It never flushes the object cache. taw-fleet calls it at the end of a [rollout](/taw-fleet-dashboard#roll-out-to-production) and for [`taw-fleet purge`](/taw-fleet-commands#purge).
+
+For another cache, such as a CDN, add a layer with the `taw_hub_companion_cache_layers` filter:
+
+```php
+add_filter('taw_hub_companion_cache_layers', function (array $layers): array {
+    $layers['my-cdn'] = fn () => my_cdn_purge_everything();
+    return $layers;
+});
+```
+
+An exception in a layer is reported as that layer's failure; the others still run.
 
 ## Publishing content
 

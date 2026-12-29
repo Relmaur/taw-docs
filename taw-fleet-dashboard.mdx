@@ -383,13 +383,14 @@ One site at a time, taw-fleet:
 2. **Updates the theme**, as `u` would, ending in a pull request. If that's already open, this step is skipped. An update that ran migrations or leaves steps for you stops here.
 3. **Waits for CI, then checks everything again:** the same commit, only `composer.lock` changed, no conflict, nothing else waiting to deploy, a clean theme on this Mac.
 4. **Merges and follows the deploy**, as `M` does.
-5. **Checks the live site.** It must report the new taw/core version, signed, and its home page must answer 200. Then it closes the weekly Framework Sync pull request the update replaces, if there is one.
+5. **Checks the live site.** It must report the new taw/core version, signed.
+6. **Clears the page caches**, checks that the home page no longer comes from one, and that it answers 200 (taw-fleet 2.3.0+). Then it closes the weekly Framework Sync pull request the update replaces, if there is one.
 
 - **A site that stops before its merge** doesn't stop the others. Production is as it was.
 - **A site that fails after its merge** stops the rest: nothing else merges. taw-fleet doesn't roll back on its own. To undo one, revert its merge on GitHub, which deploys the version before.
 - **Interrupted, or fixed a failed one?** Run it again. It looks at what's there, and first checks what was merged but never seen live.
 
-**Clear the page caches when it ends** (Hummingbird, WP Rocket, the host's). The last screen lists the sites. Until then, visitors may get pages from before the update.
+**A page cache it couldn't clear** never fails a rollout. The last screen lists those sites with the reason, for you to clear by hand (Hummingbird, WP Rocket, the host's). Until then, visitors may get pages from before the update. The first rollout already brings a companion that can do it, the TAW Companion 0.5.1, to themes whose `composer.json` allows `^0.5`.
 
 `taw-fleet rollout --plan` shows which sites are ready and why the others aren't. See [`rollout`](/taw-fleet-commands#rollout) for the flags.
 
