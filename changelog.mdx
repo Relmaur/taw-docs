@@ -5,13 +5,24 @@ description: >-
   taw-fleet and the TAW Companion.
 ---
 
+<Update label="2026-12-31" description="taw/core v1.109.2: saving in the data panel no longer stores 0 in empty number fields. taw-theme v1.13.15 and taw-gutenberg v0.3.97." tags={["taw/core", "taw-theme", "taw-gutenberg", "fix"]}>
+
+## December 2026: the data panel leaves empty numbers alone
+
+- **taw/core v1.109.2:** a fix for sites that show fields in the block editor’s [data panel](/data-panel). Changing any field of a post there also stored 0 in its empty `number` and `range` fields, and emptying a number made the save fail. Now an empty one stays empty, and can be emptied. Zeros stored this way stay until someone empties the field. Nothing to migrate.
+  - A `required` number that is empty now stops the save in the panel, as it does in a metabox.
+  - In REST responses with `context=edit`, an empty number is `null` instead of 0. Public responses still say 0.
+- **taw-theme v1.13.15 and taw-gutenberg v0.3.97** lock taw/core v1.109.2.
+
+</Update>
+
 <Update label="2026-12-31" description="taw/core v1.109.1: an empty number field stays empty instead of becoming 0. taw-theme v1.13.14 and taw-gutenberg v0.3.96." tags={["taw/core", "taw-theme", "taw-gutenberg", "fix"]}>
 
 ## December 2026: an empty number stays empty
 
 - **taw/core v1.109.1:** a `number` field that is left or made empty is stored empty. Before, it was stored as 0, so a page could show “0” for something nobody filled in. This covers metaboxes, options pages, repeater rows, imports and `taw fields:set`. A 0 that someone types is still stored, and zeros stored before stay until the post is saved with the field empty. Nothing to migrate.
   - If a theme calculates with a number field’s raw value, allow for an empty one: use `Taw::post($id)->field('price')->float()`.
-  - In the block editor’s [data panel](/data-panel), an empty number still reads as 0.
+  - In the block editor’s [data panel](/data-panel), an empty number still reads as 0: v1.109.2 fixes that.
 - **taw-theme v1.13.14 and taw-gutenberg v0.3.96** lock taw/core v1.109.1.
 
 </Update>
