@@ -5,6 +5,15 @@ description: >-
   taw-fleet and the TAW Companion.
 ---
 
+<Update label="2026-12-31" description="taw/core v1.109.0: block themes load a block’s plain CSS and JS when Vite didn’t build it. taw-theme v1.13.13 and taw-gutenberg v0.3.95 need WordPress 7.0 on new sites." tags={["taw/core", "taw-theme", "taw-gutenberg", "feature"]}>
+
+## December 2026: plain block assets, and WordPress 7.0 for new sites
+
+- **taw/core v1.109.0:** in block themes, a block’s plain `.css` or view `.js` that Vite didn’t build now loads as it is. Before, it was left out and logged as missing. Editor scripts, SCSS and TypeScript still need the build. Nothing to migrate.
+- **taw-theme v1.13.13 and taw-gutenberg v0.3.95** lock taw/core v1.109.0, and new sites made from them need WordPress 7.0. Existing sites keep what their own `style.css` says.
+
+</Update>
+
 <Update label="2026-12-28" description="taw-fleet v2.3.0 clears each site’s page caches at the end of a rollout, and on demand with taw-fleet purge. TAW Companion v0.5.1, taw/core v1.108.0, taw-theme v1.13.12 and taw-gutenberg v0.3.94." tags={["taw-fleet", "taw-hub-companion", "taw/core", "taw-theme", "taw-gutenberg", "feature"]}>
 
 ## December 2026: page caches cleared for you
